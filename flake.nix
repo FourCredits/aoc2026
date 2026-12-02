@@ -10,17 +10,27 @@
   };
 
   outputs = inputs: {
-    packages = builtins.mapAttrs (system: pkgs: {
-      aoc2026 =
-        let
-          naersk' = pkgs.callPackage inputs.naersk { };
-        in
-        naersk'.buildPackage {
+    packages = builtins.mapAttrs (
+      system: pkgs:
+      let
+        naersk' = pkgs.callPackage inputs.naersk { };
+      in
+      {
+        default = inputs.self.packages.${system}.aoc2026;
+        aoc2026 = naersk'.buildPackage {
           name = "aoc2026";
           src = ./.;
         };
+        test = naersk'.buildPackage {
+          name = "aoc2026";
+          src = ./.;
+          mode = "test";
+        };
+      }
+    ) inputs.nixpkgs.legacyPackages;
 
-      default = inputs.self.packages.${system}.aoc2026;
+    checks = builtins.mapAttrs (system: pkgs: {
+      outPath = inputs.self.packages.${system}.test;
     }) inputs.nixpkgs.legacyPackages;
 
     devShells = builtins.mapAttrs (system: pkgs: {
