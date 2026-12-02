@@ -3,47 +3,43 @@
 
   inputs = {
     nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
+    flake-utils.url = "github:numtide/flake-utils";
     naersk = {
       url = "github:nix-community/naersk";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-  outputs = inputs: {
-    packages = builtins.mapAttrs (
-      system: pkgs:
+  outputs =
+    inputs:
+    inputs.flake-utils.lib.eachDefaultSystem (
+      system:
       let
-        naersk' = pkgs.callPackage inputs.naersk { };
-      in
-      {
-        default = inputs.self.packages.${system}.aoc2026;
-        aoc2026 = naersk'.buildPackage {
+        pkgs = inputs.nixpkgs.legacyPackages.${system};
+        naersk = pkgs.callPackage inputs.naersk { };
+        project = {
           name = "aoc2026";
           src = ./.;
         };
-        test = naersk'.buildPackage {
-          name = "aoc2026";
-          src = ./.;
-          mode = "test";
+      in
+      rec {
+        packages = rec {
+          default = aoc2026;
+          aoc2026 = naersk.buildPackage project;
+          test = naersk.buildPackage (project // { mode = "test"; });
+        };
+
+        checks.outPath = packages.${system}.test;
+
+        devShells.default = pkgs.mkShell {
+          buildInputs = [
+            pkgs.cargo
+            pkgs.rustc
+            pkgs.rustfmt
+            pkgs.clippy
+            pkgs.rust-analyzer
+          ];
         };
       }
-    ) inputs.nixpkgs.legacyPackages;
-
-    checks = builtins.mapAttrs (system: pkgs: {
-      outPath = inputs.self.packages.${system}.test;
-    }) inputs.nixpkgs.legacyPackages;
-
-    devShells = builtins.mapAttrs (system: pkgs: {
-      default = pkgs.mkShell {
-        buildInputs = [
-          pkgs.cargo
-          pkgs.rustc
-          pkgs.rustfmt
-          pkgs.clippy
-          pkgs.rust-analyzer
-        ];
-        env.RUST_SRC_PATH = "${pkgs.rust.packages.stable.rustPlatform.rustLibSrc}";
-      };
-    }) inputs.nixpkgs.legacyPackages;
-  };
+    );
 }
