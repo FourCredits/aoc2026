@@ -1,4 +1,6 @@
-use std::{collections::HashMap, io};
+use std::io;
+
+use crate::utils::frequencies;
 
 pub fn day01() -> io::Result<()> {
     let input = std::fs::read_to_string("inputs/real/day01.txt")?;
@@ -13,20 +15,14 @@ fn parse(input: &str) -> Result<Vec<u32>, std::num::ParseIntError> {
 }
 
 fn part1(ids: &[u32]) -> u32 {
-    let mut frequencies: HashMap<u32, u32> = HashMap::new();
-    for id in ids {
-        *frequencies.entry(*id).or_default() += 1;
-    }
+    let frequencies = frequencies(ids.iter().copied());
     let mut unique_ids: Vec<_> = frequencies.keys().copied().collect();
     unique_ids.sort_by_key(|k| frequencies[k]);
     unique_ids[unique_ids.len() - 3..].iter().product()
 }
 
 fn part2(ids: &[u32]) -> u32 {
-    let mut frequencies: HashMap<u32, u32> = HashMap::new();
-    for id in ids {
-        *frequencies.entry(*id).or_default() += 1;
-    }
+    let frequencies = frequencies(ids.iter().copied());
     let mut unique_ids: Vec<_> = frequencies.keys().copied().collect();
     unique_ids.sort_by_key(|k| frequencies[k]);
     unique_ids[..3].iter().product()
