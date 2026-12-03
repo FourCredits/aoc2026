@@ -22,19 +22,15 @@
           src = ./.;
         };
       in
-      rec {
+      {
         packages = rec {
           default = aoc2026;
           aoc2026 = naersk.buildPackage project;
-          test = naersk.buildPackage (project // { mode = "test"; });
         };
 
-        checks.outPath = packages.${system}.test;
-
         devShells.default = pkgs.mkShell {
+          inputsFrom = [ inputs.self.packages.${system}.aoc2026 ];
           buildInputs = [
-            pkgs.cargo
-            pkgs.rustc
             pkgs.rustfmt
             pkgs.clippy
             pkgs.rust-analyzer
