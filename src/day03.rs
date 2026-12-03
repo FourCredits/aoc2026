@@ -1,7 +1,4 @@
-use std::{
-    collections::{BTreeSet, HashSet},
-    io,
-};
+use std::{collections::HashSet, io};
 
 pub fn day03() -> io::Result<()> {
     let input = std::fs::read_to_string("inputs/real/day03.txt")?;
@@ -11,7 +8,6 @@ pub fn day03() -> io::Result<()> {
 }
 
 fn part1(input: &str) -> u32 {
-    let num_rows = input.trim().lines().count();
     let mut points = HashSet::new();
     for (row, line) in input.trim().lines().enumerate() {
         for (col, c) in line.chars().enumerate() {
@@ -23,12 +19,9 @@ fn part1(input: &str) -> u32 {
 
     let mut squares = 0;
     for &(r1, c1) in points.iter() {
-        for r2 in r1 + 1..num_rows {
+        for &(r2, _) in points.iter().filter(|&&(r2, c2)| c2 == c1 && r2 > r1) {
             let c2 = c1 + (r2 - r1);
-            if points.contains(&(r2, c1))
-                && points.contains(&(r1, c2))
-                && points.contains(&(r2, c2))
-            {
+            if points.contains(&(r1, c2)) && points.contains(&(r2, c2)) {
                 squares += 1;
             }
         }
@@ -36,6 +29,22 @@ fn part1(input: &str) -> u32 {
     squares
 }
 
+// the difference vector (side) between two points on the square can be rotated 90 degrees clockwise
+// and then applied to successive points to find the remaining two points of the square. to avoid
+// counting the same square twice, only consider the "canonical" side - the one where the difference
+// vector points either directly down (for grid-aligned squares), or down and to the right. p3 and
+// p4 would have the same property, but because we are always rotating clockwise, this implies a
+// different square (<3, 4, 5, 6>, instead of <1, 2, 3, 4>, seen below):
+//
+// 1...2
+// .....
+// .....
+// .....
+// 3...4
+// .....
+// .....
+// .....
+// 5...6
 fn part2(input: &str) -> u32 {
     let mut points = HashSet::new();
     for (row, line) in input.trim().lines().enumerate() {
@@ -47,28 +56,23 @@ fn part2(input: &str) -> u32 {
     }
 
     let mut squares = 0;
-    let mut seen_squares: BTreeSet<BTreeSet<(i32, i32)>> = BTreeSet::new();
-    let mut redundant_squares = 0;
     for &p1 @ (r1, c1) in points.iter() {
         for &p2 @ (r2, c2) in points.iter().filter(|&&p2| p2 != p1) {
             let difference = (r2 - r1, c2 - c1);
-            let p3 = add_points(p2, rotate90(difference));
-            let p4 = add_points(p3, rotate90(rotate90(difference)));
+            if difference.0 < 0 || difference.1 <= 0 {
+                continue;
+            }
+            let p3 = add_points(p2, rotate90_clockwise(difference));
+            let p4 = add_points(p3, rotate90_clockwise(rotate90_clockwise(difference)));
             if points.contains(&p3) && points.contains(&p4) {
-                let square = BTreeSet::from([p1, p2, p3, p4]);
-                if seen_squares.insert(square) {
-                    squares += 1;
-                } else {
-                    redundant_squares += 1;
-                }
+                squares += 1;
             }
         }
     }
-    eprintln!("redundant squares: {redundant_squares}");
     squares
 }
 
-fn rotate90((x, y): (i32, i32)) -> (i32, i32) {
+fn rotate90_clockwise((x, y): (i32, i32)) -> (i32, i32) {
     (y, -x)
 }
 
