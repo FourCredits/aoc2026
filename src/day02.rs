@@ -13,10 +13,10 @@ fn part1(program: &str) -> i32 {
     program.trim().chars().map(lookup).fold(0, step)
 }
 
+// Given we start on 'r' (0), the optimal strategy is to use all the 'r' instructions, then all
+// 'v's, and so on. For one color, all steps past the first are automatically maximal (6) jumps
 fn part2(program: &str) -> i32 {
     let program = frequencies(program.trim().chars().map(lookup));
-    // given we start on 'r' (0), the optimal strategy is to use all the 'r' instructions, then all
-    // 'v's, and so on. for one color, all steps past the first are automatically maximal (6) jumps
     vec![0, 5, 4, 3, 2, 1]
         .into_iter()
         .filter_map(|k| program.get_key_value(&k))

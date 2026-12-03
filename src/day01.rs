@@ -15,17 +15,19 @@ fn parse(input: &str) -> Result<Vec<u32>, std::num::ParseIntError> {
 }
 
 fn part1(ids: &[u32]) -> u32 {
-    let frequencies = frequencies(ids.iter().copied());
-    let mut unique_ids: Vec<_> = frequencies.keys().copied().collect();
-    unique_ids.sort_by_key(|k| frequencies[k]);
-    unique_ids[unique_ids.len() - 3..].iter().product()
+    let ids = unique_ids_sorted_by_frequency(ids);
+    ids[ids.len() - 3..].iter().product()
 }
 
 fn part2(ids: &[u32]) -> u32 {
+    unique_ids_sorted_by_frequency(ids)[..3].iter().product()
+}
+
+fn unique_ids_sorted_by_frequency(ids: &[u32]) -> Vec<u32> {
     let frequencies = frequencies(ids.iter().copied());
     let mut unique_ids: Vec<_> = frequencies.keys().copied().collect();
     unique_ids.sort_by_key(|k| frequencies[k]);
-    unique_ids[..3].iter().product()
+    unique_ids
 }
 
 #[cfg(test)]
