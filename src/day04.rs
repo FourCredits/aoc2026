@@ -10,35 +10,30 @@ fn part1(barcode_list: &str) -> usize {
     barcode_list
         .trim()
         .lines()
-        .map(|barcode| shortest_sequence_to_reproduce(&barcode.chars().collect::<Vec<_>>()))
+        .map(|barcode| shortest_sequence_to_reproduce(barcode.as_bytes()))
         .sum()
 }
 
 fn part2(barcode_with_newlines: &str) -> usize {
-    shortest_sequence_to_reproduce(
-        &barcode_with_newlines
-            .chars()
-            .filter(|&c| c != '\n')
-            .collect::<Vec<_>>(),
-    )
+    shortest_sequence_to_reproduce(barcode_with_newlines.replace("\n", "").as_bytes())
 }
 
-fn shortest_sequence_to_reproduce(barcode: &[char]) -> usize {
+fn shortest_sequence_to_reproduce(barcode: &[u8]) -> usize {
     (1..barcode.len())
-        .find(|n| can_reprint(&barcode, *n))
+        .find(|n| can_reproduce(&barcode, *n))
         .unwrap_or(barcode.len()) // you can always reproduce a barcode from its full text
 }
 
-fn can_reprint(barcode: &[char], num_instructions: usize) -> bool {
+fn can_reproduce(barcode: &[u8], num_instructions: usize) -> bool {
     (0..num_instructions).all(|offset| {
-        let contained: HashSet<char> = barcode
+        let contained: HashSet<u8> = barcode
             .iter()
             .skip(offset)
             .step_by(num_instructions)
             .copied()
             .collect();
 
-        contained.len() == 1 || (contained.len() == 2 && contained.contains(&'?'))
+        contained.len() == 1 || (contained.len() == 2 && contained.contains(&b'?'))
     })
 }
 
