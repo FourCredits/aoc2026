@@ -3,9 +3,8 @@ use std::{collections::HashSet, io, str::FromStr};
 pub fn day05() -> io::Result<()> {
     let input = std::fs::read_to_string("inputs/real/day05.txt")?;
     let parsed = parse(&input).map_err(io::Error::other)?;
-    println!("Day 05 part 1: {:?}", part1(&parsed));
-    // println!("Day 05 part 1: {}", part1(&input));
-    // println!("Day 05 part 2: {}", part2(&input));
+    println!("Day 05 part 1: {}", part1(&parsed));
+    println!("Day 05 part 2: {}", part2(&parsed));
     Ok(())
 }
 
@@ -20,9 +19,24 @@ fn parse(input: &str) -> Result<Vec<Button>, &str> {
 fn part1(buttons: &[Button]) -> usize {
     let reachable_numbers: HashSet<usize> = (1..=3)
         .flat_map(|n| combinations_of_length(n, buttons).into_iter())
-        .map(press_buttons)
+        .map(|buttons| buttons.into_iter().fold(0, press_button))
         .collect();
     reachable_numbers.iter().sum()
+}
+
+fn part2(buttons: &[Button]) -> usize {
+    let mut reachable_numbers: HashSet<usize> = HashSet::new();
+    explore_combinations(0, buttons, &mut reachable_numbers);
+    reachable_numbers.iter().sum()
+}
+
+fn explore_combinations(n: usize, buttons: &[Button], visited: &mut HashSet<usize>) {
+    for button in buttons {
+        let next = press_button(n, *button);
+        if next < 10_000 && visited.insert(next) {
+            explore_combinations(next, buttons, visited);
+        }
+    }
 }
 
 fn combinations_of_length(n: usize, buttons: &[Button]) -> Vec<Vec<Button>> {
@@ -40,10 +54,6 @@ fn combinations_of_length(n: usize, buttons: &[Button]) -> Vec<Vec<Button>> {
         }
     }
     result
-}
-
-fn press_buttons(buttons: impl IntoIterator<Item = Button>) -> usize {
-    buttons.into_iter().fold(0, press_button)
 }
 
 fn press_button(state: usize, button: Button) -> usize {
@@ -73,7 +83,6 @@ fn as_number(digits: &[usize]) -> usize {
 
 fn as_digits(mut n: usize, base: usize) -> Vec<usize> {
     let mut digits = vec![];
-    // while n > 0 {
     loop {
         digits.push(n % base);
         n = n / base;
@@ -186,11 +195,24 @@ mod tests {
         assert_eq!(part1(&parsed), 4268);
     }
 
-    // 6530 is too low
     #[test]
     fn part1_real() {
         let input = include_str!("../inputs/real/day05.txt");
         let parsed = parse(input).unwrap();
         assert_eq!(part1(&parsed), 17952);
+    }
+
+    #[test]
+    fn part2_practice() {
+        let input = "[9] [*9] [/2] [1->9] [oct] [bksp]";
+        let parsed = parse(input).unwrap();
+        assert_eq!(part2(&parsed), 35332647);
+    }
+
+    #[test]
+    fn part2_real() {
+        let input = include_str!("../inputs/real/day05.txt");
+        let parsed = parse(input).unwrap();
+        assert_eq!(part2(&parsed), 41269647);
     }
 }
