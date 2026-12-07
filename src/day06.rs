@@ -8,8 +8,8 @@ use crate::p2::P2;
 pub fn day06() -> io::Result<()> {
     let input = std::fs::read_to_string("inputs/real/day05.txt")?;
     let parsed = parse(&input).ok_or_else(|| io::Error::other("couldn't parse"))?;
-    println!("Day 05 part 1: {}", part1(&parsed));
-    println!("Day 05 part 2: {:?}", part2(&parsed));
+    println!("Day 06 part 1: {}", part1(&parsed));
+    println!("Day 06 part 2: {:?}", part2(&parsed));
     Ok(())
 }
 
