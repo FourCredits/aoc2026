@@ -60,27 +60,35 @@ fn part2_custom(
     positions: (P2, P2, P2),
 ) -> P2 {
     let grid = create_light_grid(connections);
-    correct_orientation(&grid, target_id, positions)
+    let target_pos = grid[&target_id];
+    let old_references = (grid[&1], grid[&2], grid[&3]);
+    FLIP_FUNCTIONS
+        .into_iter()
+        .find_map(|f| try_flip(f, target_pos, old_references, positions))
+        .expect("couldn't find suitable transform")
 }
 
-fn correct_orientation(grid: &BTreeMap<i32, P2>, target_id: i32, references: (P2, P2, P2)) -> P2 {
-    let fs: [fn(P2) -> P2; 4] = [
-        |pos| pos,
-        |P2(x, y)| P2(0 - x, y),
-        |P2(x, y)| P2(x, 0 - y),
-        |P2(x, y)| P2(0 - x, 0 - y),
-    ];
-    let (wrong1, wrong2, wrong3) = (grid[&1], grid[&2], grid[&3]);
-    let target_pos = grid[&target_id];
-    for f in fs {
-        let flipped = f(wrong1);
-        let delta = references.0 - flipped;
-        let transform = |pos| f(pos) + delta;
-        if transform(wrong2) == references.1 && transform(wrong3) == references.2 {
-            return transform(target_pos);
-        }
+static FLIP_FUNCTIONS: [fn(P2) -> P2; 4] = [
+    |pos| pos,
+    |P2(x, y)| P2(0 - x, y),
+    |P2(x, y)| P2(x, 0 - y),
+    |P2(x, y)| P2(0 - x, 0 - y),
+];
+
+fn try_flip(
+    f: impl Fn(P2) -> P2,
+    target_pos: P2,
+    old_references: (P2, P2, P2),
+    references: (P2, P2, P2),
+) -> Option<P2> {
+    let flipped = f(old_references.0);
+    let delta = references.0 - flipped;
+    let transform = |pos| f(pos) + delta;
+    if transform(old_references.1) == references.1 && transform(old_references.2) == references.2 {
+        Some(transform(target_pos))
+    } else {
+        None
     }
-    unreachable!("couldn't find suitable transform");
 }
 
 fn create_light_grid(connections: &BTreeMap<i32, Vec<i32>>) -> BTreeMap<i32, P2> {
