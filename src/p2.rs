@@ -1,4 +1,7 @@
-use std::ops::{Add, Mul, Sub};
+use std::{
+    fmt::Display,
+    ops::{Add, Div, Mul, Sub},
+};
 
 // deliberately not giving them a name, because it could be several things: (x, y), (row, column),
 // etc.
@@ -29,8 +32,22 @@ impl Mul<i32> for P2 {
     }
 }
 
+impl Div<i32> for P2 {
+    type Output = Self;
+
+    fn div(self, rhs: i32) -> Self::Output {
+        Self(self.0 / rhs, self.1 / rhs)
+    }
+}
+
 impl From<(i32, i32)> for P2 {
     fn from(value: (i32, i32)) -> Self {
         Self(value.0, value.1)
+    }
+}
+
+impl Display for P2 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> Result<(), std::fmt::Error> {
+        write!(f, "({}, {})", self.0, self.1)
     }
 }
