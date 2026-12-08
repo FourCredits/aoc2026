@@ -1,4 +1,4 @@
-use std::{collections::HashMap, io};
+use std::io;
 
 use crate::utils::split_twice;
 
@@ -44,27 +44,21 @@ fn part2(input: Input) -> String {
 }
 
 fn solve(input: Input) -> String {
-    let mut memo = HashMap::new();
     (input.start..input.start + input.length)
-        .map(|pos| char::from(get_value_at_position(input.seed, pos, &mut memo)))
+        .map(|pos| char::from(get_value_at_position(input.seed, pos)))
         .collect()
 }
 
-fn get_value_at_position(seed: &[u8], position: usize, memo: &mut HashMap<usize, u8>) -> u8 {
-    if let Some(result) = memo.get(&position) {
-        return *result;
-    }
+fn get_value_at_position(seed: &[u8], position: usize) -> u8 {
     // This whole thing works on one-based indexing
-    let result = if position - 1 < seed.len() {
+    if position - 1 < seed.len() {
         seed[position - 1]
     } else {
         // If it is not part of the seed, then it is copied from earlier in the list. Get that
         // position, then look up that value (possibly recursively going even deeper)
         let copied_from = get_index_of_value_copied_from(position - seed.len());
-        get_value_at_position(seed, copied_from, memo)
-    };
-    memo.insert(position, result);
-    result
+        get_value_at_position(seed, copied_from)
+    }
 }
 
 // Triangle numbers are numbers of the form t = (x * (x + 1)) / 2, where x is a real number.
