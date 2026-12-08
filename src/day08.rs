@@ -33,29 +33,12 @@ fn parse(input: &str) -> Option<Input<'_>> {
 }
 
 fn part1(input: Input) -> String {
-    let mut password = input.seed.to_owned();
-    let target_length = input.start + input.length;
-    let mut step_number = 0;
-    while password.len() <= target_length {
-        step(step_number, &mut password);
-        step_number += 1;
-    }
-    std::str::from_utf8(&password[input.start - 1..target_length - 1])
-        .unwrap()
-        .to_owned()
+    solve(input)
 }
-
-fn step(step: usize, password: &mut Vec<u8>) {
-    for pos in (step..step + 1 + step).rev() {
-        password.push(password[pos]);
-    }
-}
-
-const START_MODIFIER: usize = 100_000_000_000_000;
 
 fn part2(input: Input) -> String {
     solve(Input {
-        start: input.start + START_MODIFIER,
+        start: input.start + 100_000_000_000_000,
         ..input
     })
 }
@@ -67,31 +50,28 @@ fn solve(input: Input) -> String {
         .collect()
 }
 
-/*
-There's a formula: y = (x * (x + 1)) / 2, which is a short form for the sum of numbers from 1 to n,
-inclusive. If you take the sequence produced by plugging increasing integers as values of x, a
-position in the password y places from the start of the seed has the same value as at position x.
-If a position doesn't fall exactly on one of the numbers in the sequence, you find the nearest
-bigger value that is in the sequence, and add the difference between those numbers, and look up
-that value.
-
-That's a real headache to try and describe. I'll try and write code that describes that.
-*/
-
 fn get_value_at_position(seed: &[u8], position: usize, memo: &mut HashMap<usize, u8>) -> u8 {
     if let Some(result) = memo.get(&position) {
         return *result;
     }
+    // This whole thing works on one-based indexing
     let result = if position - 1 < seed.len() {
         seed[position - 1]
     } else {
-        let smaller_index = get_index_of_value_copied_from(position - seed.len());
-        get_value_at_position(seed, smaller_index, memo)
+        // If it is not part of the seed, then it is copied from earlier in the list. Get that
+        // position, then look up that value (possibly recursively going even deeper)
+        let copied_from = get_index_of_value_copied_from(position - seed.len());
+        get_value_at_position(seed, copied_from, memo)
     };
     memo.insert(position, result);
     result
 }
 
+// Triangle numbers are numbers of the form t = (x * (x + 1)) / 2, where x is a real number.
+// Positions that are a triangle number greater than the seed, copy their value from the position x.
+// Positions that are *not* triangle numbers count backwards to the next triangle's copied position.
+// As an example, 10 is a triangle number, with an x of 4. Therefore, 9, being 1 less than the 4th
+// triangle number, copies its value from the position 4 + 1 = 5, and so on.
 fn get_index_of_value_copied_from(position: usize) -> usize {
     let f = position as f32;
     // y = (x * (x + 1)) / 2, expressed in terms of y to find the inverse
@@ -127,12 +107,6 @@ mod tests {
     #[test]
     fn part1_real() {
         assert_eq!(part1(parse(REAL).unwrap()), "tpnvcjwbjtbvcjtp".to_owned());
-    }
-
-    #[test]
-    fn using_part2_to_solve_part1() {
-        assert_eq!(solve(parse(PRACTICE).unwrap()), "dceacbed".to_owned());
-        assert_eq!(solve(parse(REAL).unwrap()), "tpnvcjwbjtbvcjtp".to_owned());
     }
 
     #[test]
