@@ -1,6 +1,6 @@
 use std::{collections::HashMap, io};
 
-use crate::p2::P2;
+use crate::{p2::P2, utils::split_twice};
 
 pub fn day07() -> io::Result<()> {
     let input = std::fs::read_to_string("inputs/real/day07.txt")?;
@@ -27,16 +27,6 @@ fn parse_line<'a>(line: &'a str) -> Option<(&'a str, Location<'a>)> {
         unreachable!("unrecognised pattern: {line}")
     };
     Some(result)
-}
-
-fn split_twice<'a, 'b>(
-    input: &'a str,
-    pat1: &'b str,
-    pat2: &'b str,
-) -> Option<(&'a str, &'a str, &'a str)> {
-    let (part1, part2_and_3) = input.split_once(pat1)?;
-    let (part2, part3) = part2_and_3.split_once(pat2)?;
-    Some((part1, part2, part3))
 }
 
 fn parse_coordinates(input: &str) -> Option<P2> {
