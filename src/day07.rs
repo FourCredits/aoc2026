@@ -3,7 +3,7 @@ use std::{collections::HashMap, io};
 use crate::p2::P2;
 
 pub fn day07() -> io::Result<()> {
-    let input = std::fs::read_to_string("inputs/real/day05.txt")?;
+    let input = std::fs::read_to_string("inputs/real/day07.txt")?;
     let parsed = parse(&input).ok_or_else(|| io::Error::other("failed to parse"))?;
     println!("Day 07 part 1: {}", part1(&parsed));
     // println!("Day 07 part 2: {}", part2(&parsed));
