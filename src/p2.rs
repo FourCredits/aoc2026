@@ -5,8 +5,19 @@ use std::{
 
 // deliberately not giving them a name, because it could be several things: (x, y), (row, column),
 // etc.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct P2(pub i32, pub i32);
+
+impl P2 {
+    pub fn taxicab_neighbours(&self) -> [P2; 4] {
+        [
+            P2(self.0 - 1, self.1),
+            P2(self.0 + 1, self.1),
+            P2(self.0, self.1 - 1),
+            P2(self.0, self.1 + 1),
+        ]
+    }
+}
 
 impl Add for P2 {
     type Output = Self;
