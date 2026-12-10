@@ -9,6 +9,7 @@ mod day06;
 mod day07;
 mod day08;
 mod day09;
+mod day10;
 mod p2;
 mod utils;
 
@@ -22,5 +23,6 @@ fn main() -> io::Result<()> {
     day07::day07()?;
     day08::day08()?;
     day09::day09()?;
+    day10::day10()?;
     Ok(())
 }
